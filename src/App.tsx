@@ -820,10 +820,10 @@ export default function App() {
               </div>
             </div>
 
-            <div className="border border-white/10 p-8 md:p-12 rounded-sm bg-black/60 backdrop-blur-md flex flex-col justify-between shadow-2xl">
+            <div className="border border-white/10 p-8 md:p-12 rounded-sm bg-black/60 backdrop-blur-md flex flex-col justify-between shadow-2xl space-y-8">
               <div>
                 <h4 className="text-xs uppercase tracking-widest text-[#e60023] font-light mb-6">[Qatar Office Location]</h4>
-                <div className="space-y-6 text-sm">
+                <div className="space-y-4 text-sm">
                   <div>
                     <p className="font-light text-white mb-1 text-base">Doha, Qatar</p>
                     <p className="text-white/70 font-mono text-xs leading-relaxed">
@@ -833,15 +833,127 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="mt-12 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between text-[11px] text-white/40 uppercase tracking-widest">
-                <div className="flex gap-4">
-                  <a href="#terms" onClick={(e) => { e.preventDefault(); showToast('Heygency Qatar Terms & Conditions'); }} className="hover:text-white">Terms</a>
-                  <a href="#privacy" onClick={(e) => { e.preventDefault(); showToast('Heygency Privacy Policy'); }} className="hover:text-white">Privacy</a>
-                </div>
-                <div>© {new Date().getFullYear()} Heygency Qatar</div>
+              <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+                <button
+                  onClick={() => setContactModalOpen(true)}
+                  onMouseEnter={() => setCursorHoverText('Say Hi')}
+                  onMouseLeave={() => setCursorHoverText(null)}
+                  className="text-xs font-mono uppercase tracking-widest text-white hover:text-[#e60023] transition-colors"
+                >
+                  [ SEND A BRIEF → ]
+                </button>
+                <span className="text-[11px] font-mono text-white/40 uppercase tracking-widest">
+                  DOHA • GMT+3
+                </span>
               </div>
             </div>
           </div>
+        </ScrollBlurSection>
+
+        {/* SECTION 11: EDITORIAL FOOTER */}
+        <ScrollBlurSection id="footer" className="relative flex flex-col justify-between pt-24 pb-10 px-6 md:px-14 overflow-hidden bg-[#070707] border-t border-white/10">
+          {/* Background Video */}
+          <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+            <video
+              src="/assets/aistudio/Pinterest_03b276ed.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover opacity-15 scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0b0b0b]/90 via-[#070707]/85 to-black" />
+          </div>
+
+          <footer className="max-w-7xl w-full mx-auto flex-1 flex flex-col justify-between relative z-10 space-y-16">
+            {/* Top 4-Column Directory */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-12 pt-8">
+              {/* Brand Column */}
+              <div className="lg:col-span-4 space-y-5">
+                <img
+                  src="/assets/aistudio/Screenshot_2026-12-22_180155_ab117a44.png"
+                  alt="Heygency Logo"
+                  className="h-8 object-contain"
+                />
+                <p className="text-xs md:text-sm text-white/65 font-extralight leading-relaxed max-w-xs">
+                  Digital marketing and in-house film production studio in Doha, Qatar. Crafting high-converting ads, reels, and campaigns.
+                </p>
+                <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/50">
+                  <span className="w-2 h-2 rounded-full bg-[#e60023]" />
+                  <span>Active Production Hub • Doha, Qatar</span>
+                </div>
+              </div>
+
+              {/* Navigation Index */}
+              <div className="lg:col-span-2 space-y-4">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-[#e60023]">[ INDEX ]</div>
+                <ul className="space-y-2.5 text-xs font-mono uppercase tracking-wider text-white/75">
+                  <li><button onClick={() => scrollToSection('hero')} className="hover:text-white transition-colors">Home</button></li>
+                  <li><button onClick={() => scrollToSection('partner')} className="hover:text-white transition-colors">Partner</button></li>
+                  <li><button onClick={() => scrollToSection('briefs')} className="hover:text-white transition-colors">Clients</button></li>
+                  <li><button onClick={() => scrollToSection('made-in-doha')} className="hover:text-white transition-colors">Made in Doha</button></li>
+                  <li><button onClick={() => scrollToSection('reels')} className="hover:text-white transition-colors">Work & Reels</button></li>
+                  <li><button onClick={() => setContactModalOpen(true)} className="hover:text-[#e60023] transition-colors">Contact Us</button></li>
+                </ul>
+              </div>
+
+              {/* Services */}
+              <div className="lg:col-span-3 space-y-4">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-[#e60023]">[ CAPABILITIES ]</div>
+                <ul className="space-y-2.5 text-xs font-light text-white/75">
+                  <li><button onClick={() => scrollToSection('google-ads')} className="hover:text-white transition-colors">Google & YouTube Ads</button></li>
+                  <li><button onClick={() => scrollToSection('video-production')} className="hover:text-white transition-colors">In-House Video Production</button></li>
+                  <li><button onClick={() => scrollToSection('meta-ads')} className="hover:text-white transition-colors">Meta & Instagram Campaigns</button></li>
+                  <li><button onClick={() => scrollToSection('seo')} className="hover:text-white transition-colors">Technical & Local SEO</button></li>
+                  <li><button onClick={() => scrollToSection('reels')} className="hover:text-white transition-colors">Commercial Vertical Reels</button></li>
+                </ul>
+              </div>
+
+              {/* Contact & Socials */}
+              <div className="lg:col-span-3 space-y-4">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-[#e60023]">[ DOHA STUDIO ]</div>
+                <div className="space-y-2 text-xs font-mono text-white/75 font-light">
+                  <a href="mailto:info@heygencyfilms.com" className="block hover:text-white transition-colors">info@heygencyfilms.com</a>
+                  <a href="mailto:doha@heygency.com" className="block hover:text-white transition-colors">doha@heygency.com</a>
+                  <a href="tel:+97430908039" className="block hover:text-[#e60023] transition-colors">+974 3090 8039</a>
+                  <p className="text-[11px] text-white/50 pt-1 leading-relaxed">
+                    West Bay / Lusail Marina Tower 4, Doha, Qatar
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-3 pt-2 text-[10px] font-mono uppercase tracking-widest text-white/60">
+                  <a href="#instagram" onClick={(e) => { e.preventDefault(); showToast('@heygencyfilms on Instagram'); }} className="hover:text-[#e60023] transition-colors">[ IG ]</a>
+                  <a href="#twitter" onClick={(e) => { e.preventDefault(); showToast('@heygencyfilms on X/Twitter'); }} className="hover:text-[#e60023] transition-colors">[ X ]</a>
+                  <a href="#facebook" onClick={(e) => { e.preventDefault(); showToast('Heygency Doha on Facebook'); }} className="hover:text-[#e60023] transition-colors">[ FB ]</a>
+                  <a href="#youtube" onClick={(e) => { e.preventDefault(); showToast('Heygency Films on YouTube'); }} className="hover:text-[#e60023] transition-colors">[ YT ]</a>
+                </div>
+              </div>
+            </div>
+
+            {/* Oversized Monumental Editorial Wordmark */}
+            <div className="border-y border-white/10 py-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div className="text-5xl sm:text-7xl md:text-8xl font-extralight uppercase tracking-tighter leading-none text-white/90">
+                HEY<span className="editorial-serif italic font-light text-white/75 lowercase pr-1">gency</span>
+                <span className="text-[#e60023]">.</span>
+              </div>
+              <button
+                onClick={() => scrollToSection('hero')}
+                onMouseEnter={() => setCursorHoverText('Top')}
+                onMouseLeave={() => setCursorHoverText(null)}
+                className="self-start md:self-auto text-[11px] font-mono uppercase tracking-widest text-white/70 hover:text-white border border-white/15 hover:border-[#e60023]/60 px-4 py-2 rounded-sm transition-colors"
+              >
+                [ BACK TO TOP ↑ ]
+              </button>
+            </div>
+
+            {/* Bottom Legal Bar */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] font-mono text-white/45 uppercase tracking-widest">
+              <div>© {new Date().getFullYear()} Heygency Qatar • Made in Doha</div>
+              <div className="flex items-center gap-6">
+                <a href="#terms" onClick={(e) => { e.preventDefault(); showToast('Heygency Qatar Terms & Conditions'); }} className="hover:text-white transition-colors">[ TERMS ]</a>
+                <a href="#privacy" onClick={(e) => { e.preventDefault(); showToast('Heygency Privacy Policy'); }} className="hover:text-white transition-colors">[ PRIVACY ]</a>
+              </div>
+            </div>
+          </footer>
         </ScrollBlurSection>
 
       </main>
