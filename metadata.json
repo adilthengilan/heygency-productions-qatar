@@ -1,0 +1,6 @@
+{
+  "name": "Heygency Qatar",
+  "description": "Heygency - Premier creative production and brand agency located in Doha, Qatar. Featuring red, black, and white minimalist design with glassmorphism effects and brand logo splash animations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

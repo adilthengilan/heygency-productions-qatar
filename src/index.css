@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-snap-type: y proximity;
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: 'Nasalization', 'Space Grotesk', sans-serif;
+    background-color: #0b0b0b;
+    color: #ffffff;
+    overflow-x: hidden;
+  }
+}
+
+/* Section Snap */
+.snap-section {
+  scroll-snap-align: start;
+  min-height: 100vh;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0b0b;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #e60023;
+}
+
+/* Glassmorphism */
+.glass-panel {
+  background: rgba(20, 20, 20, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-panel-red {
+  background: rgba(230, 0, 35, 0.15);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(230, 0, 35, 0.3);
+}
+
+/* Liquid Glass Full-Width Fixed Navbar */
+.liquid-glass-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(12, 12, 12, 0.25) 100%
+  );
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 35px -10px rgba(0, 0, 0, 0.55);
+}
+
+.liquid-glass-btn {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.liquid-glass-btn:hover {
+  background: rgba(230, 0, 35, 0.78);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+/* Halftone dot matrix texture matching monochrome editorial screenshot */
+.halftone-overlay {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.75) 1.2px, transparent 1.2px);
+  background-size: 4px 4px;
+}
+
+.editorial-serif {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+/* Stair-Stepping Curtain Wipe Animation */
+@keyframes stairWipe {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  50% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  50.1% {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+
+.stair-curtain-block {
+  animation: stairWipe 0.7s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+/* Splash and Blur Animation Keyframes */
+@keyframes splashIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) translateY(40px);
+    filter: blur(20px);
+  }
+  60% {
+    opacity: 0.9;
+    transform: scale(1.05) translateY(-5px);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes blurIn {
+  0% {
+    filter: blur(15px);
+    opacity: 0;
+  }
+  100% {
+    filter: blur(0px);
+    opacity: 1;
+  }
+}
+
+.animate-splash-in {
+  animation: splashIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-blur-in {
+  animation: blurIn 0.7s ease-out forwards;
+}
+
+
+
