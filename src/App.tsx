@@ -11,11 +11,13 @@ function ScrollBlurSection({
   children,
   className = '',
   initialVisible = false,
+  disableTransform = false,
 }: {
   id?: string;
   children: React.ReactNode;
   className?: string;
   initialVisible?: boolean;
+  disableTransform?: boolean;
 }) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [isInView, setIsInView] = useState(initialVisible);
@@ -38,18 +40,229 @@ function ScrollBlurSection({
     return () => observer.disconnect();
   }, []);
 
+  const transformClasses = disableTransform
+    ? ''
+    : isInView
+      ? 'scale-100 translate-y-0'
+      : 'scale-[0.97] translate-y-6';
+
   return (
     <section
       id={id}
       ref={sectionRef}
       className={`snap-section ${className} transition-all duration-700 ease-out will-change-[filter,opacity,transform] ${
-        isInView
-          ? 'opacity-100 blur-0 scale-100 translate-y-0'
-          : 'opacity-15 blur-[18px] scale-[0.97] translate-y-6'
-      }`}
+        isInView ? 'opacity-100 blur-0' : 'opacity-15 blur-[18px]'
+      } ${transformClasses}`}
     >
       {children}
     </section>
+  );
+}
+
+function LibraryDeckSection({
+  projects,
+  onSelectProject,
+  onHoverChange,
+}: {
+  projects: Project[];
+  onSelectProject: (p: Project) => void;
+  onHoverChange: (text: string | null) => void;
+}) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [viewport, setViewport] = useState({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    height: typeof window !== 'undefined' ? window.innerHeight : 800,
+  });
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const update = () => {
+      const el = trackRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const totalScrollable = rect.height - window.innerHeight;
+      const raw = totalScrollable > 0 ? -rect.top / totalScrollable : 0;
+      setProgress(Math.max(0, Math.min(1, raw)));
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
+    };
+
+    const onScrollOrResize = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, []);
+
+  // Keep cards stacked briefly at entry (0 -> 0.08), then spread cleanly to side (0.08 -> 0.85)
+  const rawSpread = Math.max(0, Math.min(1, (progress - 0.08) / 0.77));
+  const eased = 1 - Math.pow(1 - rawSpread, 3);
+  const isDesktop = viewport.width >= 1024;
+
+  // Compute responsive card dimensions preserving strict 9:16 proportions
+  const maxCardH = Math.round(viewport.height * 0.52);
+  const maxCardWFromWidth = isDesktop
+    ? (Math.min(viewport.width, 1280) - 160) / 4
+    : viewport.width * 0.58;
+  const cardWidth = Math.round(Math.max(150, Math.min(250, maxCardWFromWidth, maxCardH * (9 / 16))));
+  const cardHeight = Math.round(cardWidth * (16 / 9));
+
+  const stackedOffsets = [
+    { x: 0, y: 0, rotate: 0, scale: 1 },
+    { x: 14, y: 12, rotate: 3.5, scale: 0.95 },
+    { x: -14, y: 24, rotate: -3.5, scale: 0.9 },
+    { x: 18, y: 36, rotate: 5, scale: 0.85 },
+  ];
+
+  const count = projects.length;
+  const overallProgress = Math.max(0, Math.min(1, (progress - 0.05) / 0.82));
+
+  return (
+    <ScrollBlurSection
+      id="reels"
+      disableTransform
+      className="relative bg-[#0b0b0b] overflow-x-clip"
+    >
+      {/* Long frozen scroll track so the section pins firmly while every card flies into place */}
+      <div ref={trackRef} className="relative min-h-[340vh]">
+        <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden px-6 md:px-14 pt-16">
+          {/* Background Video */}
+          <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+            <video
+              src="/assets/aistudio/sep_3__ri_final_1_815bfef3.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover opacity-20 scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0b0b0b]/85 via-[#0b0b0b]/75 to-[#0b0b0b]/95" />
+          </div>
+
+          <div className="max-w-7xl mx-auto w-full relative z-10 flex flex-col items-center">
+            <div className="text-center max-w-3xl mx-auto space-y-2 mb-6 md:mb-8">
+              <div className="text-[11px] font-mono uppercase tracking-widest text-[#e60023]">
+                [ FEATURED VERTICAL REELS ]
+              </div>
+              <h2 className="text-4xl sm:text-6xl font-extralight uppercase tracking-tighter">
+                Library
+              </h2>
+              <p className="text-white/70 text-xs sm:text-sm font-light">
+                Watch our latest business explainer and commercial restaurant reels produced in Doha.
+              </p>
+
+              {/* Scroll Deck Progress Indicator */}
+              <div className="pt-2 flex items-center justify-center gap-3 text-[10px] font-mono uppercase tracking-widest text-white/50">
+                <span>
+                  {overallProgress < 0.08
+                    ? 'LAYERED STACK — SCROLL'
+                    : overallProgress >= 0.96
+                      ? 'ALL REELS LISTED'
+                      : 'FLYING TO LIST'}
+                </span>
+                <div className="w-28 h-0.5 bg-white/15 overflow-hidden rounded-full">
+                  <div
+                    className="h-full bg-[#e60023] transition-all duration-75"
+                    style={{ width: `${Math.round(overallProgress * 100)}%` }}
+                  />
+                </div>
+                <span>01 — 0{count}</span>
+              </div>
+            </div>
+
+            {/* Layered Stack -> Staggered Flying -> Horizontal Listing */}
+            <div
+              className="relative w-full flex items-center justify-center"
+              style={{ height: `${cardHeight + 60}px` }}
+            >
+              {projects.map((proj, idx) => {
+                const stacked = stackedOffsets[idx] || {
+                  x: idx * 10,
+                  y: idx * 10,
+                  rotate: 0,
+                  scale: 0.85,
+                };
+
+                // Stagger each layer's launch window so cards fly out one by one
+                const start = 0.06 + idx * 0.14;
+                const duration = 0.36;
+                const rawCardT = Math.max(0, Math.min(1, (progress - start) / duration));
+                const cardEased = 1 - Math.pow(1 - rawCardT, 3);
+
+                const targetX = isDesktop
+                  ? (idx - (count - 1) / 2) * (cardWidth + 24)
+                  : (idx - overallProgress * (count - 1)) * (cardWidth + 20);
+
+                // Parabolic flying arc & 3D banking during flight
+                const arc = Math.sin(rawCardT * Math.PI);
+                const flyLiftY = -arc * 105;
+                const flyBankRotateY = arc * (idx % 2 === 0 ? -18 : 18);
+                const flyTiltZ = arc * (idx < count / 2 ? -8 : 8);
+                const flyScaleBoost = arc * 0.08;
+
+                const x = stacked.x + (targetX - stacked.x) * cardEased;
+                const y = stacked.y * (1 - cardEased) + flyLiftY;
+                const rotateZ = stacked.rotate * (1 - cardEased) + flyTiltZ;
+                const scale = stacked.scale + (1 - stacked.scale) * cardEased + flyScaleBoost;
+                const isFlying = rawCardT > 0.02 && rawCardT < 0.98;
+
+                return (
+                  <div
+                    key={proj.id}
+                    onClick={() => onSelectProject(proj)}
+                    onMouseEnter={() => onHoverChange('PLAY')}
+                    onMouseLeave={() => onHoverChange(null)}
+                    style={{
+                      width: `${cardWidth}px`,
+                      height: `${cardHeight}px`,
+                      transform: `perspective(1200px) translate3d(${x}px, ${y}px, 0) rotateY(${flyBankRotateY}deg) rotate(${rotateZ}deg) scale(${scale})`,
+                      zIndex: isFlying ? 50 + idx : count - idx,
+                    }}
+                    className={`absolute rounded-lg overflow-hidden border shadow-2xl group cursor-pointer bg-black will-change-transform ${
+                      isFlying
+                        ? 'border-[#e60023] shadow-[0_24px_60px_rgba(230,0,35,0.35)]'
+                        : 'border-[#e60023]/60'
+                    }`}
+                  >
+                    <video
+                      src={proj.videoUrl}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute top-3 left-3 bg-black/75 backdrop-blur-md border border-white/15 px-2 py-0.5 rounded text-[10px] font-mono text-white/90">
+                      [{proj.number}]
+                    </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent flex flex-col justify-end p-4 md:p-5">
+                      <span className="text-[10px] font-mono text-[#e60023] uppercase tracking-widest mb-1">
+                        [{proj.client}]
+                      </span>
+                      <h3 className="text-xs md:text-sm font-light text-white leading-snug line-clamp-2">
+                        {proj.title}
+                      </h3>
+                      <div className="mt-2.5 bg-[#e60023] text-white py-1.5 px-3 rounded text-center text-[10px] uppercase tracking-widest flex items-center justify-center gap-1">
+                        <Play className="w-3 h-3 fill-white" /> Play Video
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </ScrollBlurSection>
   );
 }
 
@@ -147,7 +360,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0b0b] text-white selection:bg-[#e60023] selection:text-white relative font-sans font-light overflow-x-hidden">
+    <div className="min-h-screen bg-[#0b0b0b] text-white selection:bg-[#e60023] selection:text-white relative font-sans font-light overflow-x-clip">
       
       {/* Custom Red Cursor */}
       <div 
@@ -292,22 +505,22 @@ export default function App() {
             <div className="absolute inset-0 bg-gradient-to-b from-[#0b0b0b]/75 via-[#0b0b0b]/45 to-[#1c1c1c]/85" />
           </div>
 
-          <div className="absolute top-24 left-8 md:left-24 w-40 md:w-56 aspect-video rounded-sm overflow-hidden border border-white/20 shadow-2xl opacity-85 transform -rotate-3 z-10">
+          <div className="absolute top-24 left-6 md:left-20 w-32 sm:w-40 md:w-48 aspect-[4/5] rounded-sm overflow-hidden border border-white/20 shadow-2xl opacity-85 transform -rotate-3 z-10">
             <video src="/assets/aistudio/TBC_Complete_Business_Setup_Costs_Explainer_1e642952.mp4" autoPlay loop muted playsInline className="w-full h-full object-cover" />
             <div className="absolute bottom-1 left-1 bg-black/70 px-2 py-0.5 text-[9px] font-mono text-white/80">TBC SETUP COSTS</div>
           </div>
 
-          <div className="absolute top-24 right-8 md:right-24 w-40 md:w-60 aspect-video rounded-sm overflow-hidden border border-white/20 shadow-2xl opacity-85 transform rotate-3 z-10">
+          <div className="absolute top-24 right-6 md:right-20 w-32 sm:w-40 md:w-48 aspect-[4/5] rounded-sm overflow-hidden border border-white/20 shadow-2xl opacity-85 transform rotate-3 z-10">
             <video src="/assets/aistudio/nov_2_lunch_2aec34ca.mp4" autoPlay loop muted playsInline className="w-full h-full object-cover" />
             <div className="absolute bottom-1 left-1 bg-black/70 px-2 py-0.5 text-[9px] font-mono text-white/80">AALISHAN LUNCH</div>
           </div>
 
-          <div className="absolute bottom-16 left-12 md:left-32 w-40 md:w-56 aspect-video rounded-sm overflow-hidden border border-white/20 shadow-2xl opacity-85 transform rotate-2 z-10">
+          <div className="absolute bottom-16 left-8 md:left-24 w-32 sm:w-40 md:w-48 aspect-[4/5] rounded-sm overflow-hidden border border-white/20 shadow-2xl opacity-85 transform rotate-2 z-10">
             <video src="/assets/aistudio/sep_3__ri_final_1_815bfef3.mp4" autoPlay loop muted playsInline className="w-full h-full object-cover" />
             <div className="absolute bottom-1 left-1 bg-black/70 px-2 py-0.5 text-[9px] font-mono text-white/80">ROYAL ISTANBUL</div>
           </div>
 
-          <div className="absolute bottom-20 right-12 md:right-32 w-40 md:w-60 aspect-video rounded-sm overflow-hidden border border-white/20 shadow-2xl opacity-85 transform -rotate-2 z-10">
+          <div className="absolute bottom-20 right-8 md:right-24 w-32 sm:w-40 md:w-48 aspect-[4/5] rounded-sm overflow-hidden border border-white/20 shadow-2xl opacity-85 transform -rotate-2 z-10">
             <video src="/assets/aistudio/hala_intrerview_most_expensive_2a0b0f95.mp4" autoPlay loop muted playsInline className="w-full h-full object-cover" />
             <div className="absolute bottom-1 left-1 bg-black/70 px-2 py-0.5 text-[9px] font-mono text-white/80">HALA INTERVIEW</div>
           </div>
@@ -592,7 +805,7 @@ export default function App() {
                 className="relative aspect-video rounded-lg overflow-hidden border border-white/20 shadow-2xl group cursor-pointer bg-black"
               >
                 <img 
-                  src="/assets/aistudio/Screenshot_2026-12-22_180206_b5bb0ec2.png" 
+                  src="/assets/aistudio/Screenshot_2026-12-22_180227_18c69dc5.png" 
                   alt="Google YouTube Ads" 
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   onError={(e)=>{
@@ -689,9 +902,12 @@ export default function App() {
             <div className="lg:col-span-7">
               <div className="relative aspect-video rounded-lg overflow-hidden border border-white/20 shadow-2xl bg-black">
                 <img 
-                  src="/assets/aistudio/Screenshot_2026-12-22_180227_18c69dc5.png" 
+                  src="/assets/aistudio/Screenshot_2026-12-22_180206_b5bb0ec2.png" 
                   alt="Meta Ads Manager" 
                   className="w-full h-full object-cover"
+                  onError={(e)=>{
+                    (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80';
+                  }}
                 />
               </div>
             </div>
@@ -736,54 +952,12 @@ export default function App() {
           </div>
         </ScrollBlurSection>
 
-        {/* SECTION 9: FEATURED VERTICAL VIDEOS SHOWCASE */}
-        <ScrollBlurSection id="reels" className="relative flex flex-col justify-center px-6 md:px-20 py-32 overflow-hidden bg-[#0b0b0b]">
-          {/* Background Video */}
-          <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-            <video
-              src="/assets/aistudio/sep_3__ri_final_1_815bfef3.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="w-full h-full object-cover opacity-20 scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#0b0b0b]/85 via-[#0b0b0b]/75 to-[#0b0b0b]/95" />
-          </div>
-
-          <div className="max-w-7xl mx-auto w-full space-y-12 relative z-10">
-            <div className="text-center max-w-3xl mx-auto space-y-4">
-              <div className="text-xs font-mono uppercase tracking-widest text-[#e60023]">[ FEATURED VERTICAL REELS ]</div>
-              <h2 className="text-4xl sm:text-6xl font-extralight uppercase tracking-tighter">
-                BUSINESS SETUP & <span className="text-[#e60023]">CULINARY REELS</span>
-              </h2>
-              <p className="text-white/70 text-sm font-light">
-                Watch our latest business explainer and commercial restaurant reels produced in Doha.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-center max-w-7xl mx-auto">
-              {PROJECTS.map((proj) => (
-                <div 
-                  key={proj.id}
-                  onClick={() => setSelectedModalProject(proj)}
-                  onMouseEnter={() => setCursorHoverText('PLAY')}
-                  onMouseLeave={() => setCursorHoverText(null)}
-                  className="relative aspect-[9/16] rounded-lg overflow-hidden border border-[#e60023]/60 shadow-2xl group cursor-pointer bg-black"
-                >
-                  <video src={proj.videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent flex flex-col justify-end p-5">
-                    <span className="text-[10px] font-mono text-[#e60023] uppercase tracking-widest mb-1">[{proj.client}]</span>
-                    <h3 className="text-sm font-light text-white leading-snug">{proj.title}</h3>
-                    <div className="mt-3 bg-[#e60023] text-white py-1.5 px-3 rounded text-center text-[10px] uppercase tracking-widest flex items-center justify-center gap-1">
-                      <Play className="w-3 h-3 fill-white" /> Play Video
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </ScrollBlurSection>
+        {/* SECTION 9: FEATURED VERTICAL VIDEOS SHOWCASE (LAYERED STACK -> SIDE LIST) */}
+        <LibraryDeckSection
+          projects={PROJECTS}
+          onSelectProject={setSelectedModalProject}
+          onHoverChange={setCursorHoverText}
+        />
 
         {/* SECTION 10: CONTACT & FOOTER */}
         <ScrollBlurSection id="contact" className="relative flex flex-col justify-between py-32 px-6 md:px-16 overflow-hidden bg-[#0b0b0b] border-t border-white/10">

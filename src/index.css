@@ -9,7 +9,7 @@
     font-family: 'Nasalization', 'Space Grotesk', sans-serif;
     background-color: #0b0b0b;
     color: #ffffff;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
